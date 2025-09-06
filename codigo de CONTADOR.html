@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El CONTADOR - Sistema de Contabilidad Empresarial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .bg-animated {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        .bg-dashboard {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bg-dashboard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-30px) rotate(0.5deg); }
+            66% { transform: translateY(15px) rotate(-0.5deg); }
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-glow:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+        }
+        
+        .table-row:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+        
+        .developer-photo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Login/Register Screen -->
+    <div id="loginScreen" class="min-h-screen bg-animated flex items-center justify-center p-4">
+        <div class="glass-effect rounded-2xl p-8 w-full max-w-md card-hover">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-white mb-2">El CONTADOR</h1>
+                <p class="text-white/80 text-sm">Sistema de Contabilidad Empresarial</p>
+            </div>
+            
+            <div class="space-y-6">
+                <div id="loginForm">
+                    <h2 class="text-2xl font-semibold text-white mb-6 text-center">Iniciar Sesión</h2>
+                    <div class="space-y-4">
+                        <input type="email" id="loginEmail" placeholder="Correo electrónico" 
+                               class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                        <input type="password" id="loginPassword" placeholder="Contraseña" 
+                               class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                        <button onclick="login()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-colors">
+                            Ingresar
+                        </button>
+                    </div>
+                    <p class="text-center text-white/80 mt-4">
+                        ¿No tienes cuenta? 
+                        <button onclick="showRegister()" class="text-blue-300 hover:text-blue-200 font-semibold">Regístrate</button>
+                    </p>
+                </div>
+                
+                <div id="registerForm" class="hidden">
+                    <h2 class="text-2xl font-semibold text-white mb-6 text-center">Crear Cuenta</h2>
+                    <div class="space-y-4">
+                        <input type="text" id="registerName" placeholder="Nombre completo" 
+                               class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                        <input type="email" id="registerEmail" placeholder="Correo electrónico" 
+                               class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                        <input type="password" id="registerPassword" placeholder="Contraseña" 
+                               class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                        <input type="text" id="registerCompany" placeholder="Nombre de la empresa" 
+                               class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                        <button onclick="register()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition-colors">
+                            Crear Cuenta
+                        </button>
+                    </div>
+                    <p class="text-center text-white/80 mt-4">
+                        ¿Ya tienes cuenta? 
+                        <button onclick="showLogin()" class="text-blue-300 hover:text-blue-200 font-semibold">Inicia sesión</button>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <div class="flex items-center justify-center space-x-2 text-white/60 text-xs">
+                    <div class="developer-photo">DA</div>
+                    <span>Desarrollado por Darwin Aguilar</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden min-h-screen bg-dashboard">
+        <!-- Header -->
+        <header class="glass-effect border-b border-white/10 p-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold text-white">El CONTADOR</h1>
+                    <span id="userWelcome" class="text-white/80"></span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="resetData()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-trash mr-2"></i>Borrar Todo
+                    </button>
+                    <button onclick="logout()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Salir
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="glass-effect rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Capital Activo</p>
+                            <p id="capitalActivo" class="text-2xl font-bold text-green-400">$0.00</p>
+                        </div>
+                        <i class="fas fa-wallet text-green-400 text-2xl"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-effect rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Por Pagar</p>
+                            <p id="capitalPorPagar" class="text-2xl font-bold text-red-400">$0.00</p>
+                        </div>
+                        <i class="fas fa-credit-card text-red-400 text-2xl"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-effect rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Me Deben</p>
+                            <p id="meDeben" class="text-2xl font-bold text-blue-400">$0.00</p>
+                        </div>
+                        <i class="fas fa-hand-holding-usd text-blue-400 text-2xl"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-effect rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Debo</p>
+                            <p id="debo" class="text-2xl font-bold text-orange-400">$0.00</p>
+                        </div>
+                        <i class="fas fa-exclamation-triangle text-orange-400 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="glass-effect rounded-xl p-6">
+                <div class="flex flex-wrap gap-2 mb-6 border-b border-white/10 pb-4">
+                    <button onclick="showTab('ingresos')" class="tab-btn bg-green-600 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-plus-circle mr-2"></i>Ingresos
+                    </button>
+                    <button onclick="showTab('gastos')" class="tab-btn bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-minus-circle mr-2"></i>Gastos
+                    </button>
+                    <button onclick="showTab('porCobrar')" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-clock mr-2"></i>Por Cobrar
+                    </button>
+                    <button onclick="showTab('porPagar')" class="tab-btn bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-calendar-alt mr-2"></i>Por Pagar
+                    </button>
+                </div>
+
+                <!-- Ingresos Tab -->
+                <div id="ingresosTab" class="tab-content">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Agregar Ingreso</h3>
+                            <div class="space-y-4">
+                                <input type="text" id="ingresoDescripcion" placeholder="Descripción del ingreso" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="number" id="ingresoMonto" placeholder="Monto" step="0.01"
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="date" id="ingresoFecha" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none">
+                                <button onclick="agregarIngreso()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>Agregar Ingreso
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Historial de Ingresos</h3>
+                            <div class="bg-white/5 rounded-lg p-4 max-h-96 overflow-y-auto">
+                                <div id="ingresosLista" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gastos Tab -->
+                <div id="gastosTab" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Agregar Gasto</h3>
+                            <div class="space-y-4">
+                                <input type="text" id="gastoDescripcion" placeholder="Descripción del gasto" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="number" id="gastoMonto" placeholder="Monto" step="0.01"
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="date" id="gastoFecha" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none">
+                                <button onclick="agregarGasto()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg transition-colors">
+                                    <i class="fas fa-minus mr-2"></i>Agregar Gasto
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Historial de Gastos</h3>
+                            <div class="bg-white/5 rounded-lg p-4 max-h-96 overflow-y-auto">
+                                <div id="gastosLista" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Por Cobrar Tab -->
+                <div id="porCobrarTab" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Agregar Cuenta por Cobrar</h3>
+                            <div class="space-y-4">
+                                <input type="text" id="cobrarCliente" placeholder="Nombre del cliente" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="text" id="cobrarDescripcion" placeholder="Descripción" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="number" id="cobrarMonto" placeholder="Monto" step="0.01"
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="date" id="cobrarFecha" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none">
+                                <button onclick="agregarPorCobrar()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>Agregar Cuenta por Cobrar
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Cuentas por Cobrar</h3>
+                            <div class="bg-white/5 rounded-lg p-4 max-h-96 overflow-y-auto">
+                                <div id="porCobrarLista" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Por Pagar Tab -->
+                <div id="porPagarTab" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Agregar Cuenta por Pagar</h3>
+                            <div class="space-y-4">
+                                <input type="text" id="pagarProveedor" placeholder="Nombre del proveedor" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="text" id="pagarDescripcion" placeholder="Descripción" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="number" id="pagarMonto" placeholder="Monto" step="0.01"
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 input-glow focus:outline-none">
+                                <input type="date" id="pagarFecha" 
+                                       class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none">
+                                <button onclick="agregarPorPagar()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 rounded-lg transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>Agregar Cuenta por Pagar
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Cuentas por Pagar</h3>
+                            <div class="bg-white/5 rounded-lg p-4 max-h-96 overflow-y-auto">
+                                <div id="porPagarLista" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let userData = {
+            ingresos: [],
+            gastos: [],
+            porCobrar: [],
+            porPagar: []
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('ingresoFecha').value = today;
+            document.getElementById('gastoFecha').value = today;
+            document.getElementById('cobrarFecha').value = today;
+            document.getElementById('pagarFecha').value = today;
+            
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                loadUserData();
+                showDashboard();
+            }
+        });
+
+        // Authentication functions
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const company = document.getElementById('registerCompany').value;
+
+            if (!name || !email || !password || !company) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            // Check if user already exists
+            const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
+            if (existingUsers.find(user => user.email === email)) {
+                alert('Ya existe una cuenta con este correo electrónico');
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                company,
+                createdAt: new Date().toISOString()
+            };
+
+            existingUsers.push(newUser);
+            localStorage.setItem('users', JSON.stringify(existingUsers));
+
+            // Initialize user data
+            localStorage.setItem(`userData_${newUser.id}`, JSON.stringify({
+                ingresos: [],
+                gastos: [],
+                porCobrar: [],
+                porPagar: []
+            }));
+
+            alert('Cuenta creada exitosamente');
+            showLogin();
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                alert('Por favor, ingresa tu correo y contraseña');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (!user) {
+                alert('Correo o contraseña incorrectos');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            loadUserData();
+            showDashboard();
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            userData = { ingresos: [], gastos: [], porCobrar: [], porPagar: [] };
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('userWelcome').textContent = `Bienvenido, ${currentUser.name} - ${currentUser.company}`;
+            updateSummary();
+            renderAllLists();
+        }
+
+        // Data management functions
+        function loadUserData() {
+            if (currentUser) {
+                const saved = localStorage.getItem(`userData_${currentUser.id}`);
+                if (saved) {
+                    userData = JSON.parse(saved);
+                }
+            }
+        }
+
+        function saveUserData() {
+            if (currentUser) {
+                localStorage.setItem(`userData_${currentUser.id}`, JSON.stringify(userData));
+            }
+        }
+
+        function resetData() {
+            if (confirm('¿Estás seguro de que quieres borrar todos los datos? Esta acción no se puede deshacer.')) {
+                userData = { ingresos: [], gastos: [], porCobrar: [], porPagar: [] };
+                saveUserData();
+                updateSummary();
+                renderAllLists();
+                alert('Todos los datos han sido eliminados');
+            }
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            
+            // Update button styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-white');
+            });
+            event.target.classList.add('ring-2', 'ring-white');
+        }
+
+        // Financial operations
+        function agregarIngreso() {
+            const descripcion = document.getElementById('ingresoDescripcion').value;
+            const monto = parseFloat(document.getElementById('ingresoMonto').value);
+            const fecha = document.getElementById('ingresoFecha').value;
+
+            if (!descripcion || !monto || !fecha) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            const ingreso = {
+                id: Date.now(),
+                descripcion,
+                monto,
+                fecha,
+                timestamp: new Date().toISOString()
+            };
+
+            userData.ingresos.push(ingreso);
+            saveUserData();
+            updateSummary();
+            renderIngresosLista();
+            
+            // Clear form
+            document.getElementById('ingresoDescripcion').value = '';
+            document.getElementById('ingresoMonto').value = '';
+        }
+
+        function agregarGasto() {
+            const descripcion = document.getElementById('gastoDescripcion').value;
+            const monto = parseFloat(document.getElementById('gastoMonto').value);
+            const fecha = document.getElementById('gastoFecha').value;
+
+            if (!descripcion || !monto || !fecha) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            const gasto = {
+                id: Date.now(),
+                descripcion,
+                monto,
+                fecha,
+                timestamp: new Date().toISOString()
+            };
+
+            userData.gastos.push(gasto);
+            saveUserData();
+            updateSummary();
+            renderGastosLista();
+            
+            // Clear form
+            document.getElementById('gastoDescripcion').value = '';
+            document.getElementById('gastoMonto').value = '';
+        }
+
+        function agregarPorCobrar() {
+            const cliente = document.getElementById('cobrarCliente').value;
+            const descripcion = document.getElementById('cobrarDescripcion').value;
+            const monto = parseFloat(document.getElementById('cobrarMonto').value);
+            const fecha = document.getElementById('cobrarFecha').value;
+
+            if (!cliente || !descripcion || !monto || !fecha) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            const cuenta = {
+                id: Date.now(),
+                cliente,
+                descripcion,
+                monto,
+                fecha,
+                pagado: false,
+                timestamp: new Date().toISOString()
+            };
+
+            userData.porCobrar.push(cuenta);
+            saveUserData();
+            updateSummary();
+            renderPorCobrarLista();
+            
+            // Clear form
+            document.getElementById('cobrarCliente').value = '';
+            document.getElementById('cobrarDescripcion').value = '';
+            document.getElementById('cobrarMonto').value = '';
+        }
+
+        function agregarPorPagar() {
+            const proveedor = document.getElementById('pagarProveedor').value;
+            const descripcion = document.getElementById('pagarDescripcion').value;
+            const monto = parseFloat(document.getElementById('pagarMonto').value);
+            const fecha = document.getElementById('pagarFecha').value;
+
+            if (!proveedor || !descripcion || !monto || !fecha) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            const cuenta = {
+                id: Date.now(),
+                proveedor,
+                descripcion,
+                monto,
+                fecha,
+                pagado: false,
+                timestamp: new Date().toISOString()
+            };
+
+            userData.porPagar.push(cuenta);
+            saveUserData();
+            updateSummary();
+            renderPorPagarLista();
+            
+            // Clear form
+            document.getElementById('pagarProveedor').value = '';
+            document.getElementById('pagarDescripcion').value = '';
+            document.getElementById('pagarMonto').value = '';
+        }
+
+        // Summary calculations
+        function updateSummary() {
+            const totalIngresos = userData.ingresos.reduce((sum, item) => sum + item.monto, 0);
+            const totalGastos = userData.gastos.reduce((sum, item) => sum + item.monto, 0);
+            const totalPorCobrar = userData.porCobrar.filter(item => !item.pagado).reduce((sum, item) => sum + item.monto, 0);
+            const totalPorPagar = userData.porPagar.filter(item => !item.pagado).reduce((sum, item) => sum + item.monto, 0);
+
+            const capitalActivo = totalIngresos - totalGastos;
+
+            document.getElementById('capitalActivo').textContent = formatCurrency(capitalActivo);
+            document.getElementById('capitalPorPagar').textContent = formatCurrency(totalPorPagar);
+            document.getElementById('meDeben').textContent = formatCurrency(totalPorCobrar);
+            document.getElementById('debo').textContent = formatCurrency(totalPorPagar);
+        }
+
+        // Render functions
+        function renderAllLists() {
+            renderIngresosLista();
+            renderGastosLista();
+            renderPorCobrarLista();
+            renderPorPagarLista();
+        }
+
+        function renderIngresosLista() {
+            const container = document.getElementById('ingresosLista');
+            container.innerHTML = '';
+
+            userData.ingresos.slice(-10).reverse().forEach(ingreso => {
+                const item = document.createElement('div');
+                item.className = 'bg-white/10 rounded-lg p-3 table-row';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-white font-medium">${ingreso.descripcion}</p>
+                            <p class="text-white/60 text-sm">${formatDate(ingreso.fecha)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-green-400 font-bold">${formatCurrency(ingreso.monto)}</p>
+                            <button onclick="eliminarItem('ingresos', ${ingreso.id})" class="text-red-400 hover:text-red-300 text-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderGastosLista() {
+            const container = document.getElementById('gastosLista');
+            container.innerHTML = '';
+
+            userData.gastos.slice(-10).reverse().forEach(gasto => {
+                const item = document.createElement('div');
+                item.className = 'bg-white/10 rounded-lg p-3 table-row';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-white font-medium">${gasto.descripcion}</p>
+                            <p class="text-white/60 text-sm">${formatDate(gasto.fecha)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-red-400 font-bold">-${formatCurrency(gasto.monto)}</p>
+                            <button onclick="eliminarItem('gastos', ${gasto.id})" class="text-red-400 hover:text-red-300 text-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderPorCobrarLista() {
+            const container = document.getElementById('porCobrarLista');
+            container.innerHTML = '';
+
+            userData.porCobrar.forEach(cuenta => {
+                const item = document.createElement('div');
+                item.className = `bg-white/10 rounded-lg p-3 table-row ${cuenta.pagado ? 'opacity-50' : ''}`;
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-white font-medium">${cuenta.cliente}</p>
+                            <p class="text-white/80 text-sm">${cuenta.descripcion}</p>
+                            <p class="text-white/60 text-xs">${formatDate(cuenta.fecha)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-blue-400 font-bold">${formatCurrency(cuenta.monto)}</p>
+                            <div class="flex space-x-2 mt-1">
+                                ${!cuenta.pagado ? `
+                                    <button onclick="marcarPagado('porCobrar', ${cuenta.id})" class="text-green-400 hover:text-green-300 text-sm">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="eliminarItem('porCobrar', ${cuenta.id})" class="text-red-400 hover:text-red-300 text-sm">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderPorPagarLista() {
+            const container = document.getElementById('porPagarLista');
+            container.innerHTML = '';
+
+            userData.porPagar.forEach(cuenta => {
+                const item = document.createElement('div');
+                item.className = `bg-white/10 rounded-lg p-3 table-row ${cuenta.pagado ? 'opacity-50' : ''}`;
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-white font-medium">${cuenta.proveedor}</p>
+                            <p class="text-white/80 text-sm">${cuenta.descripcion}</p>
+                            <p class="text-white/60 text-xs">${formatDate(cuenta.fecha)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-orange-400 font-bold">${formatCurrency(cuenta.monto)}</p>
+                            <div class="flex space-x-2 mt-1">
+                                ${!cuenta.pagado ? `
+                                    <button onclick="marcarPagado('porPagar', ${cuenta.id})" class="text-green-400 hover:text-green-300 text-sm">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="eliminarItem('porPagar', ${cuenta.id})" class="text-red-400 hover:text-red-300 text-sm">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Utility functions
+        function eliminarItem(tipo, id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este elemento?')) {
+                userData[tipo] = userData[tipo].filter(item => item.id !== id);
+                saveUserData();
+                updateSummary();
+                renderAllLists();
+            }
+        }
+
+        function marcarPagado(tipo, id) {
+            const item = userData[tipo].find(item => item.id === id);
+            if (item) {
+                item.pagado = true;
+                saveUserData();
+                updateSummary();
+                renderAllLists();
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-ES', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('es-ES');
+        }
+
+        // Real-time updates simulation
+        setInterval(() => {
+            if (currentUser) {
+                updateSummary();
+            }
+        }, 5000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a9917da1c967e6',t:'MTc1NzExNTU5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
